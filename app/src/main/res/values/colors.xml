@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon brand background -->
+    <color name="ic_launcher_bg">#0B57D0</color>
+
+    <!-- Settings app color scheme (light). Dark values: values-night/colors.xml.
+         On Android 12+ DynamicColors replaces these with wallpaper-based colors. -->
+    <color name="ikey_primary">#0B57D0</color>
+    <color name="ikey_on_primary">#FFFFFF</color>
+    <color name="ikey_primary_container">#D3E3FD</color>
+    <color name="ikey_on_primary_container">#041E49</color>
+    <color name="ikey_secondary">#00639B</color>
+    <color name="ikey_on_secondary">#FFFFFF</color>
+    <color name="ikey_secondary_container">#C2E7FF</color>
+    <color name="ikey_on_secondary_container">#001D35</color>
+    <color name="ikey_surface">#F8FAFD</color>
+    <color name="ikey_surface_variant">#E1E3E1</color>
+    <color name="ikey_surface_container_lowest">#FFFFFF</color>
+    <color name="ikey_surface_container_low">#F3F6FC</color>
+    <color name="ikey_surface_container">#F0F4F9</color>
+    <color name="ikey_surface_container_high">#E9EEF6</color>
+    <color name="ikey_surface_container_highest">#DDE3EA</color>
+    <color name="ikey_on_surface">#1F1F1F</color>
+    <color name="ikey_on_surface_variant">#444746</color>
+    <color name="ikey_outline">#747775</color>
+    <color name="ikey_outline_variant">#C4C7C5</color>
+
+    <!-- Status colors for connection-test results -->
+    <color name="ikey_success">#146C2E</color>
+    <color name="ikey_warning">#8A5100</color>
+</resources>

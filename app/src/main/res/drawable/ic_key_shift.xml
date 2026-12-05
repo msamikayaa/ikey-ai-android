@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons / Material Symbols (Apache-2.0). Tinted at runtime by IosKeyboardView. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M8,21V13H3L12,2L21,13H16V21Z M10,19H14V11H16.775L12,5.15L7.225,11H10Z" />
+</vector>

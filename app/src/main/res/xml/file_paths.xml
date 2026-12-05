@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the sticker folder is shared (IME Commit Content API). Nothing else is exposed. -->
+<paths>
+    <files-path
+        name="stickers"
+        path="stickers/" />
+</paths>

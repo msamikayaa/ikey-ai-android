@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of the keyboard service UI (top strip, panels). Owned by the IME service. -->
+<resources>
+    <!-- Toolbar -->
+    <string name="ime_cd_more_tools">Diğer araçlar</string>
+    <string name="ime_cd_emoji">Emoji</string>
+    <string name="ime_cd_clipboard">Pano</string>
+    <string name="ime_cd_translate">Çevir</string>
+    <string name="ime_cd_fix">Yazımı düzelt</string>
+    <string name="ime_cd_ai">Yapay zekâ araçları</string>
+    <string name="ime_cd_voice">Sesle yaz</string>
+
+    <!-- Generic -->
+    <string name="ime_cd_close">Kapat</string>
+    <string name="ime_cd_backspace">Sil</string>
+    <string name="ime_abc">ABC</string>
+    <string name="ime_cd_back_to_keyboard">Klavyeye dön</string>
+    <string name="ime_search">Ara</string>
+    <string name="ime_apply">Uygula</string>
+
+    <!-- Strip states -->
+    <string name="ime_password_field">Gizli alan · öneri ve öğrenme kapalı</string>
+    <string name="ime_prompt_hint">Komut yazın (ör. resmi e-postaya çevir)</string>
+    <string name="ime_emoji_search_hint">Emoji ara</string>
+    <string name="ime_sticker_search_hint">Çıkartma ara (ör. kedi, kahve)</string>
+    <string name="ime_voice_listening">Dinleniyor… konuşun</string>
+    <string name="ime_voice_write">Yaz</string>
+    <string name="ime_voice_translate">İngilizce</string>
+    <string name="ime_cd_voice_write">Konuşmayı yazıya çevir</string>
+    <string name="ime_cd_voice_translate">Konuşmayı İngilizceye çevir</string>
+    <string name="ime_cd_voice_cancel">Ses kaydını iptal et</string>
+
+    <!-- Clipboard -->
+    <string name="ime_clipboard_title">Pano</string>
+    <string name="ime_clipboard_clear">Temizle</string>
+    <string name="ime_clipboard_clear_all">Tümünü temizle</string>
+    <string name="ime_cd_pin">Sabitle</string>
+    <string name="ime_cd_unpin">Sabitlemeyi kaldır</string>
+    <string name="ime_cd_delete">Sil</string>
+    <string name="ime_cd_send_pc">Bilgisayara gönder</string>
+
+    <!-- Text editing -->
+    <string name="ime_select_all">Tümü</string>
+    <string name="ime_cut">Kes</string>
+    <string name="ime_copy">Kopyala</string>
+    <string name="ime_paste">Yapıştır</string>
+    <string name="ime_select">Seç</string>
+    <string name="ime_cd_up">Yukarı</string>
+    <string name="ime_cd_down">Aşağı</string>
+    <string name="ime_cd_left">Sola</string>
+    <string name="ime_cd_right">Sağa</string>
+
+    <!-- Stickers -->
+    <string name="ime_stickers_title">Çıkartmalar</string>
+    <string name="ime_sticker_local">Yerel</string>
+    <string name="ime_sticker_add">Galeri</string>
+
+    <!-- More tools / AI menu -->
+    <string name="ime_more_tools_title">Araçlar</string>
+    <string name="ime_ai_menu_title">Yapay zekâ</string>
+    <string name="ime_ai_tone_section">Ton ve çeviri</string>
+    <string name="ime_ai_prompt_section">Özel komut</string>
+    <string name="ime_ai_write_prompt">Komut yaz…</string>
+    <string name="ime_ai_engine_section">Motor</string>
+
+    <!-- One-handed mode -->
+    <string name="ime_cd_expand">Tam genişlik klavye</string>
+    <string name="ime_cd_move_left">Klavyeyi sola taşı</string>
+    <string name="ime_cd_move_right">Klavyeyi sağa taşı</string>
+</resources>

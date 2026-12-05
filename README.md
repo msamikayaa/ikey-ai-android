@@ -1,0 +1,61 @@
+# iKey AI — Yapay zekalı Türkçe Android klavyesi
+
+**iKey AI**, Gboard düzeninde (Türkçe (Türkiye) QWERTY ve Türkçe Q) yazan, **Gemini**, **Groq** ve
+**çevrimdışı ML Kit** motorlarını klavyenin içine getiren açık kaynaklı (MIT) bir Android klavyesidir.
+
+## Özellikler
+
+**Klavye**
+- **Türkçe (Türkiye) QWERTY** (varsayılan, Gboard ile aynı): ç ğ ı ö ş ü uzun basmayla, Shift + i = İ.
+  İsteyen için klasik **Türkçe Q** ve **English (US)** düzenleri.
+- Gboard alt sırası: `?123` · `,` · emoji · boşluk · `.` · Enter. Virgüle uzun bas: ayarlar / tek el,
+  noktaya uzun bas: noktalama paneli, boşluğa uzun bas: dil seçimi, boşlukta kaydır: imleç.
+- QWERTY'de Türkçe harf düzeltme (`cok` → `çok`, hemen ⌫ geri alır), kelime önerileri, kaydırarak yazma.
+- Material You renkleri, açık/koyu ve iOS teması, üç klavye yüksekliği, tek el modu.
+- Pano geçmişi (sabitlenmeyenler 1 saatte silinir), metin kısayolları, emoji ve çıkartmalar.
+
+**Yapay zeka** (ücretsiz anahtarlarla)
+- Çevir, düzelt, ton değiştir, özel komutlar; Groq Whisper ile sesle yazma.
+- Gemini ve Groq anahtarı uygulama içinden alınıp yapıştırılır, bağlantı tek dokunuşla test edilir.
+- İnternetsiz TR ↔ EN çeviri (ML Kit). Şifre alanlarında hiçbir şey buluta gitmez.
+
+## Kurulum
+
+1. [Son sürüm](https://github.com/msamikayaa/ikey-ai-android/releases/latest) sayfasından
+   `iKeyAI-vX.Y.Z.apk` dosyasını indirip kurun (bilinmeyen kaynaklara izin vermeniz istenir).
+2. Uygulamayı açın, klavyeyi etkinleştirin ve seçin.
+
+## Güncelleme
+
+Her sürüm aynı anahtarla imzalanır; yeni APK eskisinin **üzerine kurulur**, ayarlar ve anahtarlar korunur.
+
+- **Uygulama içinden:** Ayarlar ekranı yeni sürümü bildirir; **Güncellemeyi indir** APK'yı indirir,
+  Android kurulumu sorar.
+- **Otomatik (önerilen):** [Obtainium](https://github.com/ImranR98/Obtainium) uygulamasına
+  `https://github.com/msamikayaa/ikey-ai-android` adresini ekleyin. Yeni sürümleri arka planda bulur ve kurar.
+
+## Yeni sürüm yayınlama (geliştirici)
+
+1. `app/build.gradle.kts` içinde `versionCode` değerini 1 artırın, `versionName` değerini yükseltin.
+2. İsteğe bağlı sürüm notu: `.github/release-notes/vX.Y.Z.md`.
+3. Etiketi gönderin:
+   ```bash
+   git commit -am "Release vX.Y.Z"
+   git tag vX.Y.Z
+   git push origin main vX.Y.Z
+   ```
+4. GitHub Actions testleri çalıştırır, imzalı APK'yı derler ve **Releases** sayfasında yayınlar.
+
+İmza anahtarı bir kez `tools/setup-release-signing.ps1` ile oluşturulur (GitHub gizli değişkenlerini de
+ayarlar). **Anahtar dosyasını ve şifresini yedekleyin:** kaybolursa kurulu uygulamalar artık güncellenemez.
+
+## Kaynaktan derleme
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Lisans
+
+[MIT](LICENSE)

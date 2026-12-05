@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8-11 (full backup): same exclusions as data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ikey_private.xml" />
+    <exclude domain="sharedpref" path="ikey_learning.xml" />
+    <exclude domain="sharedpref" path="ikey_clipboard.xml" />
+    <exclude domain="file" path="stickers/" />
+</full-backup-content>

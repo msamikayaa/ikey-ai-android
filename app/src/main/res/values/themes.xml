@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base theme: full Material 3 color scheme from @color/ikey_* (light in values/,
+         dark in values-night/). Shared widget styles live here once. -->
+    <style name="Base.Theme.IKeyAI" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ikey_primary</item>
+        <item name="colorOnPrimary">@color/ikey_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ikey_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ikey_on_primary_container</item>
+        <item name="colorSecondary">@color/ikey_secondary</item>
+        <item name="colorOnSecondary">@color/ikey_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/ikey_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ikey_on_secondary_container</item>
+        <item name="colorSurface">@color/ikey_surface</item>
+        <item name="android:colorBackground">@color/ikey_surface</item>
+        <item name="colorOnBackground">@color/ikey_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ikey_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/ikey_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/ikey_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/ikey_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/ikey_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/ikey_surface_container_highest</item>
+        <item name="colorOnSurface">@color/ikey_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/ikey_on_surface_variant</item>
+        <item name="colorOutline">@color/ikey_outline</item>
+        <item name="colorOutlineVariant">@color/ikey_outline_variant</item>
+    </style>
+
+    <style name="Theme.IKeyAI" parent="Base.Theme.IKeyAI" />
+
+    <!-- ===== Settings screen widget styles ===== -->
+
+    <style name="Widget.IKeyAI.SectionHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="cardCornerRadius">16dp</item>
+    </style>
+
+    <style name="Widget.IKeyAI.CardContent" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="Widget.IKeyAI.CardTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Supporting" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Label" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Radio" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.IKeyAI.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <style name="Widget.IKeyAI.ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="Widget.IKeyAI.StepBadge" parent="">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+    </style>
+</resources>

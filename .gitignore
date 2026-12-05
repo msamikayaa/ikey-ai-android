@@ -1,0 +1,33 @@
+# Gradle / Android build artifacts
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local configuration (contains machine-specific SDK path & keys)
+local.properties
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.externalNativeBuild/
+.cxx/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Release signing (never commit)
+keystore.properties
+*.jks
+*.keystore
+
+# Kotlin compiler caches
+.kotlin/

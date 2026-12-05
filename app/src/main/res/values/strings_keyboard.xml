@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings owned by the keyboard view (IosKeyboardView) and the IME subtypes (xml/method.xml). -->
+<resources>
+    <!-- IME subtypes -->
+    <string name="kb_subtype_tr">Türkçe (Türkiye)</string>
+    <string name="kb_subtype_en">English (US)</string>
+
+    <!-- Space bar label while it is used as a cursor trackpad -->
+    <string name="kb_trackpad_label">◄  imleç  ►</string>
+
+    <!-- TalkBack descriptions of the keys -->
+    <string name="kb_desc_capital">Büyük %1$s</string>
+    <string name="kb_desc_shift">Shift</string>
+    <string name="kb_desc_shift_on">Shift, açık</string>
+    <string name="kb_desc_caps_lock">Büyük harf kilidi</string>
+    <string name="kb_desc_backspace">Sil</string>
+    <string name="kb_desc_space">Boşluk</string>
+    <string name="kb_desc_language">Dil değiştir</string>
+    <string name="kb_desc_symbols">Sayılar ve semboller</string>
+    <string name="kb_desc_more_symbols">Diğer semboller</string>
+    <string name="kb_desc_letters">Harfler</string>
+    <string name="kb_desc_emoji">Emoji</string>
+    <string name="kb_desc_numpad">Sayı tuş takımı</string>
+
+    <!-- TalkBack descriptions of the return key, per IME action -->
+    <string name="kb_action_enter">Yeni satır</string>
+    <string name="kb_action_search">Ara</string>
+    <string name="kb_action_send">Gönder</string>
+    <string name="kb_action_go">Git</string>
+    <string name="kb_action_next">İleri</string>
+    <string name="kb_action_previous">Geri</string>
+    <string name="kb_action_done">Bitti</string>
+</resources>

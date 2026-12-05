@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  android:subtypeId keeps the hash the subtypes had in v2.6 (before isAsciiCapable was added),
+  so subtypes that users enabled explicitly stay enabled after the update.
+-->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.ikeyai.keyboard.ui.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/kb_subtype_tr"
+        android:imeSubtypeLocale="tr_TR"
+        android:languageTag="tr-TR"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:subtypeId="-1187904937" />
+
+    <subtype
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/kb_subtype_en"
+        android:imeSubtypeLocale="en_US"
+        android:languageTag="en-US"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:subtypeId="1802354156" />
+</input-method>

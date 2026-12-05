@@ -1,0 +1,1444 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iKey AI settings. Edge-to-edge: system bar / cutout / IME insets are applied as padding in
+     MainActivity (no fitsSystemWindows). Colors come from the theme (Material 3 + DynamicColors). -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:liftOnScroll="true"
+        app:liftOnScrollTargetViewId="@id/scroll">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:id="@+id/collapsingToolbar"
+            style="?attr/collapsingToolbarLayoutLargeStyle"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+            app:title="@string/app_name">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:elevation="0dp"
+                app:layout_collapseMode="pin" />
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:id="@+id/settingsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- ============================================================ Update (hidden) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUpdate"
+                style="@style/Widget.IKeyAI.Card"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                tools:visibility="visible">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        android:id="@+id/tvUpdateTitle"
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        tools:text="Yeni sürüm: v2.8.0" />
+
+                    <TextView
+                        android:id="@+id/tvUpdateNotes"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:maxLines="8"
+                        android:ellipsize="end"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/set_update_self_build_note"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="end"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDismissUpdate"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:text="Gizle" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnOpenRelease"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sürüm sayfasını aç"
+                            app:icon="@drawable/ic_set_open" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 1. Kurulum -->
+            <TextView
+                android:id="@+id/headerSetup"
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="Kurulum" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSetup"
+                style="@style/Widget.IKeyAI.Card"
+                app:cardBackgroundColor="?attr/colorPrimaryContainer">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        android:id="@+id/tvSetupTitle"
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="iKey AI’ı kurun" />
+
+                    <TextView
+                        android:id="@+id/tvSetupSummary"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        tools:text="2 adım kaldı" />
+
+                    <!-- Step 1 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="32dp"
+                            android:layout_height="32dp">
+
+                            <TextView
+                                android:id="@+id/badgeStep1"
+                                style="@style/Widget.IKeyAI.StepBadge"
+                                android:text="1" />
+
+                            <ImageView
+                                android:id="@+id/ivStep1Done"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_set_check"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Klavyeyi etkinleştir"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                                android:textColor="?attr/colorOnSurface" />
+
+                            <TextView
+                                android:id="@+id/tvStep1Status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Etkin değil" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEnableKeyboard"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Aç" />
+                    </LinearLayout>
+
+                    <!-- Step 2 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="32dp"
+                            android:layout_height="32dp">
+
+                            <TextView
+                                android:id="@+id/badgeStep2"
+                                style="@style/Widget.IKeyAI.StepBadge"
+                                android:text="2" />
+
+                            <ImageView
+                                android:id="@+id/ivStep2Done"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_set_check"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="iKey AI’ı seç"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                                android:textColor="?attr/colorOnSurface" />
+
+                            <TextView
+                                android:id="@+id/tvStep2Status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Seçili değil" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSelectKeyboard"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Seç" />
+                    </LinearLayout>
+
+                    <!-- Step 3 (optional) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="32dp"
+                            android:layout_height="32dp">
+
+                            <TextView
+                                android:id="@+id/badgeStep3"
+                                style="@style/Widget.IKeyAI.StepBadge"
+                                android:text="3" />
+
+                            <ImageView
+                                android:id="@+id/ivStep3Done"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_set_check"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Mikrofon izni (isteğe bağlı)"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                                android:textColor="?attr/colorOnSurface" />
+
+                            <TextView
+                                android:id="@+id/tvStep3Status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Sesle yazma için gerekli" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnMicPermission"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="İzin ver" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 2. Dene -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Dene" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTry"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/set_test_hint">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etTestArea"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:minLines="3" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 3. Yapay zekâ -->
+            <TextView
+                android:id="@+id/headerAi"
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Yapay zekâ" />
+
+            <!-- Engine -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEngine"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="Varsayılan motor" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:text="Klavyenin üst çubuğundan da anlık değiştirebilirsiniz. Gemini ve Groq ücretsiz anahtarla çalışır; anahtarı aşağıdan kendiniz alırsınız." />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleProvider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnProviderGemini"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Gemini" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnProviderGroq"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Groq" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnProviderOffline"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Çevrimdışı" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        android:id="@+id/tvProviderHint"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        tools:text="Gemini seçili — anahtar gerekli." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Gemini -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardGemini"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="Gemini" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:text="Google AI Studio · ücretsiz anahtar" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/set_gemini_note"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilGeminiKey"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="Gemini API anahtarı"
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_set_key">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etGeminiKey"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword|textNoSuggestions"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGeminiGetKey"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:text="Ücretsiz anahtar al"
+                            app:icon="@drawable/ic_set_open" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGeminiPaste"
+                            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Yapıştır"
+                            app:icon="@drawable/ic_set_paste" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGeminiTest"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Bağlantıyı test et"
+                        app:icon="@drawable/ic_set_network_check" />
+
+                    <TextView
+                        android:id="@+id/tvGeminiTestResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:visibility="gone"
+                        tools:text="✓ Anahtar geçerli — gemini-3.5-flash-lite (0,4 sn)"
+                        tools:visibility="visible" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilGeminiModel"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Model">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/etGeminiModel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textNoSuggestions"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGeminiFetchModels"
+                            style="@style/Widget.Material3.Button.TextButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Modelleri getir"
+                            app:icon="@drawable/ic_set_refresh" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/rowGeminiHelp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Anahtar nasıl alınır?"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <ImageView
+                            android:id="@+id/ivGeminiHelpChevron"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_set_expand"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/layoutGeminiSteps"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/set_gemini_steps"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Groq -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardGroq"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="Groq" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:text="Çok hızlı · ücretsiz anahtar · sesle yazma" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/set_groq_note"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilGroqKey"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="Groq API anahtarı"
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_set_key">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etGroqKey"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword|textNoSuggestions"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGroqGetKey"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:text="Ücretsiz anahtar al"
+                            app:icon="@drawable/ic_set_open" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGroqPaste"
+                            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Yapıştır"
+                            app:icon="@drawable/ic_set_paste" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGroqTest"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Bağlantıyı test et"
+                        app:icon="@drawable/ic_set_network_check" />
+
+                    <TextView
+                        android:id="@+id/tvGroqTestResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilGroqModel"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Model">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/etGroqModel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textNoSuggestions"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGroqFetchModels"
+                            style="@style/Widget.Material3.Button.TextButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Modelleri getir"
+                            app:icon="@drawable/ic_set_refresh" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/rowGroqHelp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Anahtar nasıl alınır?"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <ImageView
+                            android:id="@+id/ivGroqHelpChevron"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_set_expand"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/layoutGroqSteps"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/set_groq_steps"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- GIPHY -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardGiphy"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="GIPHY (çıkartma araması)" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:text="İsteğe bağlı · anahtarsız aramada açık kaynak görseller kullanılır" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/set_giphy_note"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilGiphyKey"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="GIPHY API anahtarı"
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_set_key">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etGiphyKey"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword|textNoSuggestions"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGiphyGetKey"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:text="Ücretsiz anahtar al"
+                            app:icon="@drawable/ic_set_open" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGiphyPaste"
+                            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Yapıştır"
+                            app:icon="@drawable/ic_set_paste" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGiphyTest"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Bağlantıyı test et"
+                        app:icon="@drawable/ic_set_network_check" />
+
+                    <TextView
+                        android:id="@+id/tvGiphyTestResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/rowGiphyHelp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Anahtar nasıl alınır?"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <ImageView
+                            android:id="@+id/ivGiphyHelpChevron"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_set_expand"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/layoutGiphySteps"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/set_giphy_steps"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Offline -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardOffline"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="Çevrimdışı" />
+
+                    <TextView
+                        android:id="@+id/tvOfflinePackStatus"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="Çevrimdışı TR↔EN paketi denetleniyor…" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progressOffline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:trackCornerRadius="2dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDownloadOfflinePack"
+                        style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Çevrimdışı paketi indir"
+                        app:icon="@drawable/ic_set_download" />
+
+                    <com.google.android.material.divider.MaterialDivider style="@style/Widget.IKeyAI.Divider" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoFallbackOffline"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="İnternet yoksa çevrimdışı moda geç" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoFallbackCloud"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Limit dolarsa diğer bulut motorunu dene" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- AI options -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAiOptions"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAiContextSuggestions"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Bulut kelime tahmini" />
+
+                    <TextView
+                        android:id="@+id/tvAiContextSummary"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="0dp"
+                        android:text="Kapalı. Açarsanız yazdığınız son cümle öneri için Gemini/Groq’a gönderilir." />
+
+                    <com.google.android.material.divider.MaterialDivider style="@style/Widget.IKeyAI.Divider" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.CardTitle"
+                        android:text="Özel komut şablonları" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:text="Klavyedeki özel yapay zekâ çubuğunda tek dokunuşla görünür." />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Yeni şablon (ör. Kibar İngilizce yanıt yaz)">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etNewPrompt"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:inputType="textCapSentences"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddPrompt"
+                            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="Şablon ekle"
+                            app:icon="@drawable/ic_set_add" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/promptsListContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 4. Görünüm -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Görünüm" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAppearance"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:layout_marginTop="0dp"
+                        android:text="Klavye teması" />
+
+                    <RadioGroup
+                        android:id="@+id/rgTheme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/rbThemeSystem"
+                            style="@style/Widget.IKeyAI.Radio"
+                            android:text="Sistem (açık/koyu otomatik)" />
+
+                        <RadioButton
+                            android:id="@+id/rbThemeLight"
+                            style="@style/Widget.IKeyAI.Radio"
+                            android:text="Açık" />
+
+                        <RadioButton
+                            android:id="@+id/rbThemeDark"
+                            style="@style/Widget.IKeyAI.Radio"
+                            android:text="Koyu" />
+
+                        <RadioButton
+                            android:id="@+id/rbThemeDynamic"
+                            style="@style/Widget.IKeyAI.Radio"
+                            android:text="Material You (duvar kağıdı renkleri)" />
+
+                        <RadioButton
+                            android:id="@+id/rbThemeIos"
+                            style="@style/Widget.IKeyAI.Radio"
+                            android:text="iOS klasik" />
+                    </RadioGroup>
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:text="Klavye yüksekliği" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleHeight"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHeightCompact"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Kompakt" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHeightNormal"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Normal" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHeightLarge"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Büyük" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:text="Varsayılan dil" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleLanguage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLangTr"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Türkçe" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLangEn"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="English" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:text="Türkçe klavye düzeni" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleTurkishLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLayoutQwerty"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="QWERTY (Gboard)" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLayoutQ"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Türkçe Q" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swNumberHints"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:layout_marginTop="8dp"
+                        android:text="Üst sırada rakam ipuçları" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 5. Yazma -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Yazma" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTyping"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoCap"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Otomatik büyük harf" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swDoubleSpace"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Çift boşlukla nokta koy" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoTurkishChars"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Türkçe harfleri otomatik düzelt (cok → çok)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swSuggestions"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Kelime önerileri" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swSwipeTyping"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Kaydırarak yazma" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swKeyPopup"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Tuşa basınca büyütülmüş önizleme" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swSound"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Tuş sesi" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swHaptic"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Tuş titreşimi" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleHapticStrength"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHapticLight"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Hafif" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHapticMedium"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Orta" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHapticStrong"
+                            style="@style/Widget.IKeyAI.ToggleButton"
+                            android:text="Güçlü" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 6. Gizlilik -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Gizlilik" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPrivacy"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swClipboardHistory"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Pano geçmişi" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="0dp"
+                        android:text="Kopyaladıklarınız yalnızca bu cihazda tutulur; sabitlenmeyenler 1 saat sonra silinir. Şifre alanları kaydedilmez." />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClearClipboard"
+                            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Pano geçmişini temizle"
+                            app:icon="@drawable/ic_set_delete" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClearLearned"
+                            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Öğrenilen kelimeleri sil"
+                            app:icon="@drawable/ic_set_delete" />
+                    </LinearLayout>
+
+                    <com.google.android.material.divider.MaterialDivider
+                        android:id="@+id/dividerUpdateCheck"
+                        style="@style/Widget.IKeyAI.Divider" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swUpdateCheck"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Yeni sürümleri denetle" />
+
+                    <TextView
+                        android:id="@+id/tvUpdateCheckSummary"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="0dp"
+                        android:text="Günde en fazla bir kez GitHub’a sorulur; hiçbir şey indirilmez veya kurulmaz." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 7. Kısayollar -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Kısayollar" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSnippets"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="0dp"
+                        android:text="Kısayolu yazıp boşluğa bastığınızda tam metne dönüşür (ör. @@ → e-posta adresiniz)." />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="0.35"
+                            android:hint="Kısayol">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etSnippetTrigger"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textNoSuggestions"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.65"
+                            android:hint="Açılım metni">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etSnippetExpansion"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textCapSentences"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddSnippet"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Kısayol ekle"
+                        app:icon="@drawable/ic_set_add" />
+
+                    <LinearLayout
+                        android:id="@+id/snippetsListContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================================================ 8. Çıkartmalar -->
+            <TextView
+                style="@style/Widget.IKeyAI.SectionHeader"
+                android:text="Çıkartmalar" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardStickers"
+                style="@style/Widget.IKeyAI.Card">
+
+                <LinearLayout style="@style/Widget.IKeyAI.CardContent">
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="0dp"
+                        android:text="Galeriden görsel seçin veya yazılı çıkartma oluşturun; klavyenin çıkartma panelinde görünür. Özel çıkartmayı silmek için üzerine uzun basın." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnImportSticker"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Galeriden çıkartma ekle"
+                        app:icon="@drawable/ic_set_image" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/customStickersRow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+
+                    <com.google.android.material.divider.MaterialDivider style="@style/Widget.IKeyAI.Divider" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:layout_marginTop="0dp"
+                        android:text="Yazılı çıkartma" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="0.3"
+                            android:hint="Emoji">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStickerEmoji"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:singleLine="true"
+                                android:text="🔥" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="0.7"
+                            android:hint="Çıkartma yazısı">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etStickerText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textCapSentences"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCreateTextSticker"
+                        style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Yazılı çıkartma oluştur"
+                        app:icon="@drawable/ic_set_add" />
+
+                    <com.google.android.material.divider.MaterialDivider style="@style/Widget.IKeyAI.Divider" />
+
+                    <TextView
+                        style="@style/Widget.IKeyAI.Label"
+                        android:layout_marginTop="0dp"
+                        android:text="Çevrimiçi çıkartma ara" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Ara (ör. kedi, kahve, kalp)">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etOnlineStickerQuery"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionSearch"
+                                android:inputType="text"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSearchOnlineStickers"
+                            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="Ara"
+                            app:icon="@drawable/ic_set_search" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvOnlineStickerStatus"
+                        style="@style/Widget.IKeyAI.Supporting"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+
+                    <GridLayout
+                        android:id="@+id/onlineStickerResultsGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:columnCount="4" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/tvFooterVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="iKey AI 2.7.0 · açık kaynak" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

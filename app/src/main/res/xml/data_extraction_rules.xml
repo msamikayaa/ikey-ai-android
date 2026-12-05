@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: API keys, clipboard history and learned words never leave the device. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="sharedpref" path="ikey_private.xml" />
+        <exclude domain="sharedpref" path="ikey_learning.xml" />
+        <exclude domain="sharedpref" path="ikey_clipboard.xml" />
+        <exclude domain="file" path="stickers/" />
+        
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="ikey_private.xml" />
+        <exclude domain="sharedpref" path="ikey_learning.xml" />
+        <exclude domain="sharedpref" path="ikey_clipboard.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark scheme: the colors come from values-night/colors.xml; the theme stays the same so
+         widget styles are not duplicated. Explicit override keeps lint/tools aware of night. -->
+    <style name="Theme.IKeyAI" parent="Base.Theme.IKeyAI" />
+</resources>

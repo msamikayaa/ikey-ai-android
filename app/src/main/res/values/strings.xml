@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iKey AI</string>
+    <string name="ime_name">iKey AI Klavye</string>
+
+    <!-- ===== Settings screen (ui/MainActivity) ===== -->
+    <string name="set_test_hint">Klavyeyi ve yapay zekâ özelliklerini burada deneyin…</string>
+
+    <string name="set_gemini_steps">1. «Ücretsiz anahtar al»a dokunun; Google AI Studio açılır.\n2. Google hesabınızla girin, şartları kabul edin.\n3. «Create API key»e dokunun ve anahtarı kopyalayın.\n4. Buraya dönüp «Yapıştır», ardından «Bağlantıyı test et».</string>
+    <string name="set_gemini_note">Ücretsiz katmanda Google gönderilen metni ürün geliştirmede kullanabilir; hassas metin göndermeyin.</string>
+
+    <string name="set_groq_steps">1. «Ücretsiz anahtar al» → Groq konsolu.\n2. Ücretsiz hesap açın veya giriş yapın.\n3. «Create API Key», ad verin (ör. iKey), anahtarı hemen kopyalayın — tekrar gösterilmez.\n4. Yapıştır → Test et.</string>
+    <string name="set_groq_note">Sesle yazma (Whisper) da Groq anahtarını kullanır. Ücretsiz limit yaklaşık dakikada 30, günde 1000 istektir.</string>
+
+    <string name="set_giphy_steps">1. Geliştirici panelini açın, hesap oluşturun.\n2. «Create an API Key» seçin, uygulama adı yazın.\n3. Anahtarı kopyalayın, yapıştırın, test edin.</string>
+    <string name="set_giphy_note">Ücretsiz anahtar saatte 100 aramayla sınırlıdır.</string>
+
+    <string name="set_ai_prediction_disclosure">Yazdığınız son cümle, öneri üretmek için seçili bulut motoruna (Gemini/Groq) gönderilir. Şifre, e-posta, sayı alanları ve gizli sekmeler hariç tutulur. Günde en fazla 150 istek.</string>
+    <string name="set_update_self_build_note">Kendi derlediğiniz sürümü güncellemek için kaynak kodu indirip yeniden derleyin.</string>
+</resources>

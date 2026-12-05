@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings app color scheme (dark) -->
+    <color name="ikey_primary">#A8C7FA</color>
+    <color name="ikey_on_primary">#062E6F</color>
+    <color name="ikey_primary_container">#0842A0</color>
+    <color name="ikey_on_primary_container">#D3E3FD</color>
+    <color name="ikey_secondary">#7FCFFF</color>
+    <color name="ikey_on_secondary">#003355</color>
+    <color name="ikey_secondary_container">#004A77</color>
+    <color name="ikey_on_secondary_container">#C2E7FF</color>
+    <color name="ikey_surface">#131314</color>
+    <color name="ikey_surface_variant">#444746</color>
+    <color name="ikey_surface_container_lowest">#0E0E0E</color>
+    <color name="ikey_surface_container_low">#1B1B1B</color>
+    <color name="ikey_surface_container">#1E1F20</color>
+    <color name="ikey_surface_container_high">#282A2C</color>
+    <color name="ikey_surface_container_highest">#333537</color>
+    <color name="ikey_on_surface">#E3E3E3</color>
+    <color name="ikey_on_surface_variant">#C4C7C5</color>
+    <color name="ikey_outline">#8E918F</color>
+    <color name="ikey_outline_variant">#444746</color>
+
+    <color name="ikey_success">#6DD58C</color>
+    <color name="ikey_warning">#FFB95E</color>
+</resources>
