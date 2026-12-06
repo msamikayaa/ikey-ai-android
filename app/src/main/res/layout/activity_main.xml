@@ -1100,9 +1100,19 @@
                         android:text="Türkçe harfleri otomatik düzelt (cok → çok)" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoCorrect"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Otomatik düzeltme (merhabs → merhaba, ⌫ geri alır)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/swSuggestions"
                         style="@style/Widget.IKeyAI.Switch"
                         android:text="Kelime önerileri" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swNextWord"
+                        style="@style/Widget.IKeyAI.Switch"
+                        android:text="Sonraki kelimeyi tahmin et" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/swSwipeTyping"
@@ -1439,6 +1449,16 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="iKey AI 2.7.0 · açık kaynak" />
+
+            <TextView
+                android:id="@+id/tvFooterData"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Sözlük: FrequencyWords / OpenSubtitles (CC BY-SA 4.0) ve Tatoeba (CC BY 2.0 FR) verilerinden"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

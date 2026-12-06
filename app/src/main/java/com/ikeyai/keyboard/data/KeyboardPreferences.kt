@@ -409,7 +409,7 @@ class KeyboardPreferences(context: Context) {
         val list = mutableListOf(n)
         map[p]?.forEach { if (!it.equals(n, ignoreCase = true)) list.add(it) }
         map.remove(p)
-        map[p] = list.take(3) // re-insert => most recently used at the end (LinkedHashMap order)
+        map[p] = list.take(MAX_NEXT_PER_WORD) // re-insert => most recently used at the end (LinkedHashMap order)
         while (map.size > MAX_BIGRAM_KEYS) map.remove(map.keys.first())
         scheduleLearningWrite()
     }
@@ -603,7 +603,8 @@ class KeyboardPreferences(context: Context) {
         const val CLIPBOARD_MAX_UNPINNED = 20
         const val CLIPBOARD_MAX_PINNED = 25
         private const val MAX_USER_WORDS = 1500
-        private const val MAX_BIGRAM_KEYS = 400
+        private const val MAX_BIGRAM_KEYS = 1500
+        private const val MAX_NEXT_PER_WORD = 5
         private const val PROMOTE_AFTER_USES = 2
         private const val LEARNING_WRITE_DELAY_MS = 4000L
 
@@ -678,4 +679,14 @@ class KeyboardPreferences(context: Context) {
     var autoTurkishCharsEnabled: Boolean
         get() = prefs.getBoolean("auto_turkish_chars", true)
         set(value) = prefs.edit().putBoolean("auto_turkish_chars", value).apply()
+
+    /** Space / punctuation fixes clear typos ("merhabs" -> "merhaba"); backspace undoes it. */
+    var autoCorrectEnabled: Boolean
+        get() = prefs.getBoolean("auto_correct", true)
+        set(value) = prefs.edit().putBoolean("auto_correct", value).apply()
+
+    /** Likely next words in the strip after a finished word. */
+    var nextWordPredictionEnabled: Boolean
+        get() = prefs.getBoolean("next_word_prediction", true)
+        set(value) = prefs.edit().putBoolean("next_word_prediction", value).apply()
 }

@@ -57,6 +57,8 @@ import com.ikeyai.keyboard.ai.AiRouter
 import com.ikeyai.keyboard.ai.VoiceDictationEngine
 import com.ikeyai.keyboard.data.ClipboardItem
 import com.ikeyai.keyboard.data.EmojiData
+import com.ikeyai.keyboard.data.GlideGesture
+import com.ikeyai.keyboard.data.GlideKeyMap
 import com.ikeyai.keyboard.data.KeyboardHeightMode
 import com.ikeyai.keyboard.data.KeyboardPreferences
 import com.ikeyai.keyboard.data.OneHandedMode
@@ -120,6 +122,8 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
     private var activeAiJob: Job? = null
     private var predictionJob: Job? = null
     private var swipeJob: Job? = null
+    private var glidePreviewJob: Job? = null
+    private val fallbackGlideMap by lazy { GlideKeyMap.qwerty() }
     private var voiceJob: Job? = null
 
     // ---- Views: root & strip
@@ -145,6 +149,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
     private lateinit var btnTbAi: ImageView
     private lateinit var btnTbMic: ImageView
     private lateinit var toolbarIcons: List<ImageView>
+    private lateinit var btnSugTools: ImageView
 
     /** Index = suggestion rank: 0 = centre (best), 1 = left, 2 = right. */
     private lateinit var sugSlots: List<View>
@@ -248,10 +253,12 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
     private var currentSuggestions: List<WordSuggester.Suggestion> = emptyList()
     /** Word inserted by the last swipe while the cursor still sits right after it. */
     private var lastSwipedWord: String? = null
-    /** Last Turkish-letter auto-fix ("cok" -> "çok ") while the cursor still sits right after it. */
-    private var lastTurkishFix: TurkishFix? = null
-    /** Word whose auto-fix the user just undid with backspace; not fixed again on the next space. */
-    private var rejectedTurkishFix: String? = null
+    /** Last auto-correction ("cok" -> "çok ", "merhabs" -> "merhaba ") while the cursor sits right after it. */
+    private var lastAutoFix: AutoFix? = null
+    /** Word whose auto-correction the user just undid with backspace; not corrected again right away. */
+    private var rejectedAutoFix: String? = null
+    /** The user asked for the toolbar (strip button); next-word predictions wait for the next word. */
+    private var toolbarRequested = false
     private var lastSpaceTapTime = 0L
     /** Bumped on every user edit / external cursor move; stale async results compare against it. */
     private var keystrokeSerial = 0L
@@ -400,7 +407,9 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         selEnd = info?.initialSelEnd ?: -1
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
+        rejectedAutoFix = null
+        toolbarRequested = false
         lastSpaceTapTime = 0L
         cursorMaybeInsideWord = true
         currentSuggestions = emptyList()
@@ -431,6 +440,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         inputViewActive = false
         cancelPrediction()
         swipeJob?.cancel()
+        glidePreviewJob?.cancel()
         stickerJob.cancelChildren()
         activeAiJob?.cancel()
         voiceJob?.cancel()
@@ -470,7 +480,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         if (isPromptMode || isEmojiSearchMode || isStickerSearchMode) return
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         lastSpaceTapTime = 0L
         cursorMaybeInsideWord = true
         cancelPrediction()
@@ -631,6 +641,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
             rootView.findViewById(R.id.sugIcon2)
         )
         sugDividers = listOf(rootView.findViewById(R.id.sugDivider1), rootView.findViewById(R.id.sugDivider2))
+        btnSugTools = rootView.findViewById(R.id.btnSugTools)
         sugTexts[0].typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         passwordIcon = rootView.findViewById(R.id.passwordIcon)
         passwordText = rootView.findViewById(R.id.passwordText)
@@ -721,6 +732,11 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
 
         sugSlots.forEachIndexed { idx, slot ->
             slot.setOnClickListener { currentSuggestions.getOrNull(idx)?.let { applySuggestion(it) } }
+        }
+        btnSugTools.setOnClickListener {
+            toolbarRequested = true
+            cancelPrediction()
+            clearSuggestions()
         }
 
         statusOverlay.setOnClickListener {
@@ -895,6 +911,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         topStrip.setBackgroundColor(p.stripBackground)
         statusOverlay.setBackgroundColor(p.stripBackground)
         toolbarIcons.forEach { it.imageTintList = iconTint }
+        btnSugTools.imageTintList = iconTint
         btnTbMic.background = ovalBg(p.chipBackground)
         btnTbMic.imageTintList = iconTint
 
@@ -1094,6 +1111,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
             }
             val label = if (s.isAiContext || s.isSnippet) s.replacement else s.display
             text.text = label
+            text.alpha = if (s.isVerbatim) 0.75f else 1f
             when {
                 s.isAiContext -> {
                     icon.setImageResource(R.drawable.ic_tb_auto_awesome)
@@ -1106,7 +1124,12 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
                 else -> icon.visibility = View.GONE
             }
             slot.isClickable = true
-            slot.contentDescription = if (s.isAiContext) "Yapay zekâ önerisi: $label" else label
+            slot.contentDescription = when {
+                s.isAiContext -> "Yapay zekâ önerisi: $label"
+                s.isVerbatim -> "Yazdığınız gibi bırak: ${s.replacement}"
+                rank == 0 && currentSuggestions.getOrNull(1)?.isVerbatim == true -> "Otomatik düzeltme: $label"
+                else -> label
+            }
         }
     }
 
@@ -1149,9 +1172,10 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         val before = ic.getTextBeforeCursor(BEFORE_CONTEXT, 0)?.toString().orEmpty()
         val word = currentWordOf(before)
         if (word.isEmpty()) {
-            clearSuggestions() // no word being typed -> toolbar
+            showNextWordPredictions(before)
             return
         }
+        toolbarRequested = false
         val swiped = lastSwipedWord
         if (swiped != null && word == swiped && stripShowsSuggestions) return // keep swipe alternatives
         if (cursorMaybeInsideWord) {
@@ -1170,10 +1194,54 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
             snippets = if (allowLearn) prefs.getSnippets() else emptyList(),
             userWords = prefs.getUserWords(),
             limit = 3,
-            contextWords = context
+            contextWords = context,
+            prevWord = prevWord
         )
+        // What space will do: an auto-correction goes in the bold centre slot, the typed word
+        // ("as typed") on the left so it stays one tap away.
+        val fix = autoFixFor(word, before, ic)
+        val shown = if (fix != null) {
+            val others = list.filter { !it.replacement.equals(fix, ignoreCase = true) }
+            listOfNotNull(
+                WordSuggester.Suggestion(display = fix, replacement = fix),
+                WordSuggester.Suggestion(display = "“$word”", replacement = word, isVerbatim = true),
+                others.firstOrNull()
+            )
+        } else {
+            list
+        }
         // While a word is being typed the strip stays on the slots (no toolbar flicker mid-word).
-        setSuggestions(list.ifEmpty { listOf(WordSuggester.Suggestion(display = word, replacement = word)) })
+        setSuggestions(shown.ifEmpty { listOf(WordSuggester.Suggestion(display = word, replacement = word)) })
+    }
+
+    /**
+     * After a finished word: likely next words (personal word pairs first, then the built-in
+     * table); at a sentence start the usual first words. Empty field, mid-punctuation or the
+     * user asked for the toolbar -> toolbar.
+     */
+    private fun showNextWordPredictions(before: String) {
+        if (!prefs.nextWordPredictionEnabled || toolbarRequested || before.isBlank() || !before.last().isWhitespace()) {
+            clearSuggestions()
+            return
+        }
+        val trimmed = before.trimEnd()
+        val lastChar = trimmed.last()
+        val sentenceStart = lastChar in SENTENCE_END_CHARS || before.last() == '\n'
+        val prev = if (!sentenceStart && isWordChar(lastChar)) currentWordOf(trimmed) else ""
+        if (!sentenceStart && prev.isEmpty()) {
+            clearSuggestions()
+            return
+        }
+        val learned = if (prev.isNotEmpty() && allowLearn) prefs.getLearnedNextWords(prev) else emptyList()
+        val list = WordSuggester.predictNext(
+            prevWord = prev,
+            sentenceStart = sentenceStart,
+            language = keyboardView.language,
+            learnedNext = learned,
+            limit = 3,
+            capitalize = keyboardView.shiftState != ShiftState.OFF
+        )
+        if (list.isEmpty()) clearSuggestions() else setSuggestions(list)
     }
 
     private fun learnTyped(word: String, before: String) {
@@ -1216,6 +1284,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         } finally {
             ic.endBatchEdit()
         }
+        if (s.isVerbatim) rejectedAutoFix = replacement
         if (allowLearn && !s.isSnippet) {
             prefs.learnWord(replacement, confirmed = true)
             val prev = previousWordOf(before, word)
@@ -1225,13 +1294,14 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         if (isSwap) {
             lastSwipedWord = replacement.takeIf { !it.contains(' ') }
             if (lastSwipedWord != null) renderSuggestionSlots() else clearSuggestions()
+            updateAutoCapitalization()
         } else {
             lastSwipedWord = null
-            lastTurkishFix = null
-            clearSuggestions()
+            lastAutoFix = null
+            updateAutoCapitalization()
+            updateSuggestions() // next-word predictions for the word just added
             schedulePrediction()
         }
-        updateAutoCapitalization()
     }
 
     /**
@@ -1302,7 +1372,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         val ic = currentInputConnection ?: return
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         cancelPrediction()
         ic.commitText(text, 1)
         noteOwnEdit(0, text.length)
@@ -1332,6 +1402,19 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         lastSpaceTapTime = 0L
         val single = text.length == 1
         val endsWord = single && text[0] in WORD_END_PUNCTUATION
+        if (endsWord && !isTypeNull) {
+            val before = ic.getTextBeforeCursor(BEFORE_CONTEXT, 0)?.toString().orEmpty()
+            val word = currentWordOf(before)
+            val fix = autoFixFor(word, before, ic)
+            if (fix != null) {
+                commitAutoFix(ic, word, fix, text, before)
+                lastSwipedWord = null
+                updateAutoCapitalization()
+                updateSuggestions()
+                schedulePrediction()
+                return
+            }
+        }
         if (endsWord && allowLearn) {
             val before = ic.getTextBeforeCursor(BEFORE_CONTEXT, 0)?.toString().orEmpty()
             learnTyped(currentWordOf(before), before)
@@ -1343,7 +1426,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
             noteOwnEdit(0, text.length)
         }
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         updateAutoCapitalization()
         updateSuggestions()
         if (endsWord) schedulePrediction()
@@ -1377,13 +1460,13 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         val ic = currentInputConnection
         if (ic == null || isTypeNull) {
             lastSwipedWord = null
-            lastTurkishFix = null
+            lastAutoFix = null
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             return
         }
         if (selStart >= 0 && selEnd != selStart) {
             lastSwipedWord = null
-            lastTurkishFix = null
+            lastAutoFix = null
             ic.commitText("", 1)
             noteOwnEdit(0, 0)
             scheduleDeferredUpdate()
@@ -1393,36 +1476,36 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         if (before.isNullOrEmpty()) {
             // Nothing before the cursor: let the app handle DEL (chips, joining fields, ...).
             lastSwipedWord = null
-            lastTurkishFix = null
+            lastAutoFix = null
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             scheduleDeferredUpdate()
             return
         }
-        val turkishFix = lastTurkishFix
-        lastTurkishFix = null
-        if (turkishFix != null) {
+        val autoFix = lastAutoFix
+        lastAutoFix = null
+        if (autoFix != null) {
             // Backspace right after "çok " (auto-fixed from "cok") restores what was typed.
-            val tail = turkishFix.fixed + " "
+            val tail = autoFix.fixed + autoFix.suffix
             if (ic.getTextBeforeCursor(tail.length, 0)?.toString() == tail) {
                 lastSwipedWord = null
-                lastTurkishFix = null
+                lastAutoFix = null
                 ic.beginBatchEdit()
                 try {
                     ic.deleteSurroundingText(tail.length, 0)
-                    ic.commitText(turkishFix.original, 1)
+                    ic.commitText(autoFix.original, 1)
                 } finally {
                     ic.endBatchEdit()
                 }
-                noteOwnEdit(tail.length, turkishFix.original.length)
-                rejectedTurkishFix = turkishFix.original
-                if (allowLearn) prefs.learnWord(turkishFix.original, confirmed = false)
+                noteOwnEdit(tail.length, autoFix.original.length)
+                rejectedAutoFix = autoFix.original
+                if (allowLearn) prefs.learnWord(autoFix.original, confirmed = false)
                 scheduleDeferredUpdate()
                 return
             }
         }
         val swiped = lastSwipedWord
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         val count = if (swiped != null && before.endsWith(swiped)) swiped.length else graphemeLengthAtEnd(before)
         ic.deleteSurroundingText(count, 0)
         noteOwnEdit(count, 0)
@@ -1449,7 +1532,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         keystrokeSerial++
         lastSpaceTapTime = 0L
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         val ic = currentInputConnection
         if (ic == null || isTypeNull) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
@@ -1505,7 +1588,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         cancelPrediction()
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         if (isTypeNull) {
             sendKeyChar(' ')
             return
@@ -1552,19 +1635,10 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
             return
         }
 
-        // 3. Turkish QWERTY: "cok" -> "çok" (an immediate backspace restores the typed word)
-        val turkishFix = turkishCharFixFor(word, ic)
-        if (turkishFix != null) {
-            ic.beginBatchEdit()
-            try {
-                ic.deleteSurroundingText(word.length, 0)
-                ic.commitText("$turkishFix ", 1)
-            } finally {
-                ic.endBatchEdit()
-            }
-            noteOwnEdit(word.length, turkishFix.length + 1)
-            learnTyped(turkishFix, before.dropLast(word.length) + turkishFix)
-            lastTurkishFix = TurkishFix(original = word, fixed = turkishFix)
+        // 3. Auto-correction: "cok" -> "çok", "merhabs" -> "merhaba" (an immediate backspace restores the typed word)
+        val autoFix = autoFixFor(word, before, ic)
+        if (autoFix != null) {
+            commitAutoFix(ic, word, autoFix, " ", before)
             lastSpaceTapTime = now
             updateAutoCapitalization()
             updateSuggestions()
@@ -1582,16 +1656,45 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         if (word.isNotEmpty()) schedulePrediction()
     }
 
-    private fun turkishCharFixFor(word: String, ic: InputConnection): String? {
-        if (word.isEmpty() || word == rejectedTurkishFix) return null
-        if (!allowSuggest || !prefs.autoTurkishCharsEnabled) return null
-        if (keyboardView.language != KeyboardLanguage.TR || keyboardView.turkishLayout != TurkishLayout.QWERTY) return null
+    /**
+     * The correction space / punctuation would apply to [word], or null. Turkish letters
+     * ("cok" -> "çok") only on Turkish QWERTY; typo fixes when auto-correction is on.
+     */
+    private fun autoFixFor(word: String, before: String, ic: InputConnection): String? {
+        if (word.isEmpty() || word == rejectedAutoFix || !allowSuggest) return null
+        if (word == lastSwipedWord) return null // a glide result is already a dictionary choice
+        val turkishLetters = prefs.autoTurkishCharsEnabled && keyboardView.language == KeyboardLanguage.TR &&
+            keyboardView.turkishLayout == TurkishLayout.QWERTY
+        val typos = prefs.autoCorrectEnabled
+        if (!turkishLetters && !typos) return null
         val after = ic.getTextAfterCursor(1, 0)?.toString().orEmpty()
         if (after.isNotEmpty() && isWordChar(after[0])) return null // cursor inside a word
-        return WordSuggester.turkishCharFix(word, prefs.getUserWords())
+        val fix = WordSuggester.autoCorrect(
+            word = word,
+            language = keyboardView.language,
+            userWords = prefs.getUserWords(),
+            prevWord = previousWordOf(before, word),
+            turkishLetters = turkishLetters,
+            typos = typos
+        )
+        return fix?.takeIf { it != word }
     }
 
-    private data class TurkishFix(val original: String, val fixed: String)
+    /** Replaces [word] with [fix] + [suffix]; an immediate backspace restores [word]. */
+    private fun commitAutoFix(ic: InputConnection, word: String, fix: String, suffix: String, before: String) {
+        ic.beginBatchEdit()
+        try {
+            ic.deleteSurroundingText(word.length, 0)
+            ic.commitText(fix + suffix, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+        noteOwnEdit(word.length, fix.length + suffix.length)
+        learnTyped(fix, before.dropLast(word.length) + fix)
+        lastAutoFix = AutoFix(original = word, fixed = fix, suffix = suffix)
+    }
+
+    private data class AutoFix(val original: String, val fixed: String, val suffix: String)
 
     private fun doubleSpacePeriodAllowed(): Boolean =
         prefs.doubleSpacePeriodEnabled && isTextClass && !isPasswordField && fieldVariant == FieldVariant.TEXT
@@ -1618,7 +1721,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         cancelPrediction()
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         lastSpaceTapTime = 0L
         if (isTypeNull) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
@@ -1657,20 +1760,45 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         repeat(abs(delta).coerceAtMost(6)) { sendKey(keyCode) }
     }
 
-    override fun onSwipeWord(visitedKeys: List<String>, capitalized: Boolean) {
+    override fun onGlideProgress(gesture: GlideGesture, keyMap: GlideKeyMap?, capitalized: Boolean) {
+        if (!allowSuggest || !prefs.suggestionsEnabled || isPromptMode || isEmojiSearchMode || isStickerSearchMode) return
+        if (glidePreviewJob?.isActive == true) return // still decoding the previous frame
+        val language = keyboardView.language
+        val userWords = prefs.getUserWords()
+        val prevWord = previousWordForGlide()
+        glidePreviewJob = serviceScope.launch {
+            val preview = withContext(Dispatchers.Default) {
+                WordSuggester.decodeGlide(gesture, keyMap ?: fallbackGlideMap, language, userWords, prevWord, capitalized, limit = 3)
+            }
+            if (preview.isNotEmpty()) setSuggestions(preview)
+        }
+    }
+
+    /** The word a glide will follow: the last word before the cursor (with or without a space). */
+    private fun previousWordForGlide(): String {
+        val before = currentInputConnection?.getTextBeforeCursor(BEFORE_CONTEXT, 0)?.toString().orEmpty().trimEnd()
+        if (before.isEmpty() || !isWordChar(before.last())) return ""
+        return currentWordOf(before)
+    }
+
+    override fun onSwipeWord(gesture: GlideGesture, keyMap: GlideKeyMap?, visitedKeys: List<String>, capitalized: Boolean) {
         val language = keyboardView.language
         val userWords = prefs.getUserWords()
         val capsLock = keyboardView.shiftState == ShiftState.CAPS_LOCK
         val searchMode = isEmojiSearchMode || isStickerSearchMode
         val bufferMode = searchMode || isPromptMode
+        val prevWord = if (bufferMode) "" else previousWordForGlide()
         cancelPrediction()
+        glidePreviewJob?.cancel()
         swipeJob?.cancel()
         swipeJob = serviceScope.launch {
             val decoded = withContext(Dispatchers.Default) {
-                WordSuggester.decodeSwipe(
-                    visitedKeys = visitedKeys,
+                WordSuggester.decodeGlide(
+                    gesture = gesture,
+                    keyMap = keyMap ?: fallbackGlideMap,
                     language = language,
                     userWords = userWords,
+                    prevWord = prevWord,
                     capitalize = capitalized && !searchMode,
                     limit = if (bufferMode) 1 else 3
                 )
@@ -2643,7 +2771,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         }
         keystrokeSerial++
         lastSwipedWord = null
-        lastTurkishFix = null
+        lastAutoFix = null
         clearSuggestions()
         updateAutoCapitalization()
         return true
@@ -2882,6 +3010,7 @@ class IKeyInputMethodService : InputMethodService(), IosKeyboardView.Listener {
         private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
         private val WORD_END_PUNCTUATION = setOf('.', ',', '!', '?', ';', ':')
+        private const val SENTENCE_END_CHARS = ".!?…"
         private const val OPENING_CHARS = "([{\"'@#/«“‘¿¡"
 
         /** Plain-text variations allowed to reach the cloud predictor. */

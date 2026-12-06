@@ -299,6 +299,8 @@ class MainActivity : AppCompatActivity() {
         )
         binding.swNumberHints.isChecked = prefs.numberHintsEnabled
         binding.swAutoTurkishChars.isChecked = prefs.autoTurkishCharsEnabled
+        binding.swAutoCorrect.isChecked = prefs.autoCorrectEnabled
+        binding.swNextWord.isChecked = prefs.nextWordPredictionEnabled
 
         binding.swAutoCap.isChecked = prefs.autoCapEnabled
         binding.swDoubleSpace.isChecked = prefs.doubleSpacePeriodEnabled
@@ -457,6 +459,12 @@ class MainActivity : AppCompatActivity() {
         }
         binding.swAutoTurkishChars.setOnCheckedChangeListener { _, isChecked ->
             if (!bindingUi) prefs.autoTurkishCharsEnabled = isChecked
+        }
+        binding.swAutoCorrect.setOnCheckedChangeListener { _, isChecked ->
+            if (!bindingUi) prefs.autoCorrectEnabled = isChecked
+        }
+        binding.swNextWord.setOnCheckedChangeListener { _, isChecked ->
+            if (!bindingUi) prefs.nextWordPredictionEnabled = isChecked
         }
 
         // --- Typing

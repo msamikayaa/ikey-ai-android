@@ -3,6 +3,7 @@
 <resources>
     <!-- Toolbar -->
     <string name="ime_cd_more_tools">Diğer araçlar</string>
+    <string name="ime_cd_show_tools">Araç çubuğunu göster</string>
     <string name="ime_cd_emoji">Emoji</string>
     <string name="ime_cd_clipboard">Pano</string>
     <string name="ime_cd_translate">Çevir</string>

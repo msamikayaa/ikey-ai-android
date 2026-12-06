@@ -119,6 +119,15 @@
             android:orientation="horizontal"
             android:visibility="invisible">
 
+            <ImageView
+                android:id="@+id/btnSugTools"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ime_cd_show_tools"
+                android:scaleType="center"
+                android:src="@drawable/ic_tb_grid_view" />
+
             <LinearLayout
                 android:id="@+id/sugSlot1"
                 android:layout_width="0dp"

@@ -10,7 +10,13 @@
   İsteyen için klasik **Türkçe Q** ve **English (US)** düzenleri.
 - Gboard alt sırası: `?123` · `,` · emoji · boşluk · `.` · Enter. Virgüle uzun bas: ayarlar / tek el,
   noktaya uzun bas: noktalama paneli, boşluğa uzun bas: dil seçimi, boşlukta kaydır: imleç.
-- QWERTY'de Türkçe harf düzeltme (`cok` → `çok`, hemen ⌫ geri alır), kelime önerileri, kaydırarak yazma.
+- **Kaydırarak yazma:** parmağın çizdiği yolu her kelimenin ideal yoluyla şekil ve konum olarak
+  karşılaştıran çözücü (SHARK2 yaklaşımı); önceki kelimeyi ve kişisel sözlüğü hesaba katar,
+  kaydırırken öneriler canlı güncellenir.
+- **Öneriler:** 150 bin Türkçe ve 60 bin İngilizce kelime; klavye yakınlığına göre yazım hatası
+  düzeltme (`merhabs` → `merhaba`), kelime bitince sıradaki kelime tahmini, kullandıkça öğrenme.
+- **Otomatik düzeltme:** boşluk veya noktalama net yazım hatalarını ve QWERTY'de Türkçe harfleri
+  düzeltir (`cok` → `çok`); hemen ⌫ geri alır, yazdığınız hali şeritte tek dokunuşta durur.
 - Material You renkleri, açık/koyu ve iOS teması, üç klavye yüksekliği, tek el modu.
 - Pano geçmişi (sabitlenmeyenler 1 saatte silinir), metin kısayolları, emoji ve çıkartmalar.
 
@@ -56,6 +62,24 @@ ayarlar). **Anahtar dosyasını ve şifresini yedekleyin:** kaybolursa kurulu uy
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Sözlük verisi
+
+`app/src/main/assets` içindeki kelime listeleri ve sıradaki kelime tabloları
+`tools/build_dictionaries.py` ile üretilir:
+
+- [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018 kelime
+  sıklıkları, CC BY-SA 4.0): `tr_full.txt`, `en_full.txt`
+- [Tatoeba](https://tatoeba.org) cümleleri (CC BY 2.0 FR): `tur_sentences.tsv.bz2`,
+  `eng_sentences.tsv.bz2`
+
+```bash
+python tools/build_dictionaries.py <indirilen-dosyalar-klasörü>
+```
+
+Kaydırma çözücüsünün doğruluğu `GlideDecoderBenchmarkTest` ile ölçülür (gerçek tuş düzeninde
+insan benzeri sentetik kaydırmalar).
+
 ## Lisans
 
-[MIT](LICENSE)
+Kod: [MIT](LICENSE). Sözlük dosyaları: CC BY-SA 4.0 (ayrıntılar:
+[DATA_LICENSES.txt](app/src/main/assets/DATA_LICENSES.txt)).

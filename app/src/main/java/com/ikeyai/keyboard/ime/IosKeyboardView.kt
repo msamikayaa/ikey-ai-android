@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -34,6 +33,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.ikeyai.keyboard.R
+import com.ikeyai.keyboard.data.GlideGesture
+import com.ikeyai.keyboard.data.GlideKeyMap
 import com.ikeyai.keyboard.data.KeyboardHeightMode
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -63,7 +64,14 @@ class IosKeyboardView @JvmOverloads constructor(
         fun onSpace()
         fun onLanguageSwitch()
         fun onCursorMove(delta: Int)
-        fun onSwipeWord(visitedKeys: List<String>, capitalized: Boolean)
+        /**
+         * A finished glide: the full touch path, the letter-key geometry it was drawn on (null if
+         * unavailable) and the letter keys passed, in order.
+         */
+        fun onSwipeWord(gesture: GlideGesture, keyMap: GlideKeyMap?, visitedKeys: List<String>, capitalized: Boolean)
+
+        /** The glide so far, every ~[GLIDE_PROGRESS_MS] while the finger moves (live preview). */
+        fun onGlideProgress(gesture: GlideGesture, keyMap: GlideKeyMap?, capitalized: Boolean) {}
 
         /** [KeyType.EMOJI] tapped, or the emoji item of the comma long-press panel chosen. */
         fun onEmojiKey() {}
@@ -274,7 +282,7 @@ class IosKeyboardView @JvmOverloads constructor(
         strokeJoin = Paint.Join.ROUND
         strokeWidth = dp(5f)
     }
-    private val trailPath = Path()
+    private val trailWidthPx = dp(6f)
     private val tmpRect = RectF()
     private val previewRect = RectF()
     private val a11yBounds = Rect()
@@ -370,6 +378,15 @@ class IosKeyboardView @JvmOverloads constructor(
     private val glideTimes = LongArray(GLIDE_POINTS)
     private var glideHead = 0
     private var glideCount = 0
+
+    // Full glide path for the decoder (the ring buffer above only feeds the trail).
+    private val glidePathXs = FloatArray(GLIDE_PATH_MAX)
+    private val glidePathYs = FloatArray(GLIDE_PATH_MAX)
+    private var glidePathCount = 0
+    private var lastGlideProgressAt = 0L
+
+    /** Letter-key centres of the current letters page, rebuilt with the layout. */
+    private var glideKeyMap: GlideKeyMap? = null
 
     private val backspaceRepeatRunnable = object : Runnable {
         override fun run() {
@@ -549,7 +566,19 @@ class IosKeyboardView @JvmOverloads constructor(
                 x = cellRight
             }
         }
+        glideKeyMap = buildGlideKeyMap(pitch, keyHeight + rowGap)
         accessibilityHelper.invalidateRoot()
+    }
+
+    /** Centres of the swipe-able letter keys; null outside the letters page. */
+    private fun buildGlideKeyMap(keyWidth: Float, rowPitch: Float): GlideKeyMap? {
+        if (page != KeyboardPage.LETTERS) return null
+        val letters = keys.filter { it.glideKey }
+        if (letters.size < 2) return null
+        val chars = CharArray(letters.size) { letters[it].spec.output[0].lowercaseChar() }
+        val xs = FloatArray(letters.size) { letters[it].rect.centerX() }
+        val ys = FloatArray(letters.size) { letters[it].rect.centerY() }
+        return GlideKeyMap(chars, xs, ys, keyWidth, rowPitch)
     }
 
     /** Display strings, colour kind and swipe eligibility; independent of the view size. */
@@ -863,35 +892,46 @@ class IosKeyboardView @JvmOverloads constructor(
         }
     }
 
-    /** One smooth path (quadratic segments through midpoints) over the last GLIDE_TRAIL_MS of points. */
+    /**
+     * Tapered glide trail over the last GLIDE_TRAIL_MS: each segment is drawn with a width and
+     * opacity that grow with its age rank, so the tail fades out thin and the head under the
+     * finger is full width (Gboard-like comet).
+     */
     private fun drawGlideTrail(canvas: Canvas) {
         val count = glideCount
         if (count >= 2) {
             val now = SystemClock.uptimeMillis()
-            trailPath.reset()
-            var started = false
-            var prevX = 0f
-            var prevY = 0f
-            var drawn = 0
             val oldest = (glideHead - count + GLIDE_POINTS) % GLIDE_POINTS
+            var first = -1
+            var visible = 0
             for (j in 0 until count) {
                 val idx = (oldest + j) % GLIDE_POINTS
                 if (now - glideTimes[idx] > GLIDE_TRAIL_MS) continue
-                val x = glideXs[idx]
-                val y = glideYs[idx]
-                if (!started) {
-                    trailPath.moveTo(x, y)
-                    started = true
-                } else {
-                    trailPath.quadTo(prevX, prevY, (prevX + x) / 2f, (prevY + y) / 2f)
-                }
-                prevX = x
-                prevY = y
-                drawn++
+                if (first < 0) first = j
+                visible++
             }
-            if (drawn >= 2) {
-                trailPath.lineTo(prevX, prevY)
-                canvas.drawPath(trailPath, trailPaint)
+            if (visible >= 2) {
+                val baseAlpha = trailPaint.alpha
+                val maxWidth = trailWidthPx
+                var prevX = 0f
+                var prevY = 0f
+                var drawn = 0
+                for (j in first until count) {
+                    val idx = (oldest + j) % GLIDE_POINTS
+                    val x = glideXs[idx]
+                    val y = glideYs[idx]
+                    if (drawn > 0) {
+                        val t = drawn.toFloat() / (visible - 1)
+                        trailPaint.strokeWidth = maxWidth * (0.25f + 0.75f * t)
+                        trailPaint.alpha = (baseAlpha * (0.15f + 0.85f * t)).roundToInt()
+                        canvas.drawLine(prevX, prevY, x, y, trailPaint)
+                    }
+                    prevX = x
+                    prevY = y
+                    drawn++
+                }
+                trailPaint.alpha = baseAlpha
+                trailPaint.strokeWidth = maxWidth
             }
         }
         // Keep fading the tail while the finger rests.
@@ -1148,14 +1188,24 @@ class IosKeyboardView @JvmOverloads constructor(
         if (key != null && key.glideKey && glideVisited.lastOrNull() != key.spec.output) {
             glideVisited.add(key.spec.output)
         }
+        val now = SystemClock.uptimeMillis()
+        if (now - lastGlideProgressAt >= GLIDE_PROGRESS_MS && glidePathCount >= 2) {
+            lastGlideProgressAt = now
+            listener?.onGlideProgress(currentGesture(), glideKeyMap, glideStartedCapitalized)
+        }
         invalidate()
     }
+
+    private fun currentGesture(): GlideGesture =
+        GlideGesture(glidePathXs.copyOf(glidePathCount), glidePathYs.copyOf(glidePathCount))
 
     private fun handlePointerUp(x: Float, y: Float) {
         cancelPendingCallbacks()
 
         if (isGliding) {
+            addGlidePoint(x, y)
             val visited = ArrayList(glideVisited)
+            val gesture = currentGesture()
             val capitalized = glideStartedCapitalized
             val first = downKey
             clearGlide()
@@ -1165,7 +1215,7 @@ class IosKeyboardView @JvmOverloads constructor(
             if (visited.size >= 2) {
                 lastShiftTapTime = 0L
                 consumeOneShotShift()
-                listener?.onSwipeWord(visited, capitalized)
+                listener?.onSwipeWord(gesture, glideKeyMap, visited, capitalized)
             } else if (first != null) {
                 commitCharacter(first)
             }
@@ -1435,6 +1485,24 @@ class IosKeyboardView @JvmOverloads constructor(
         glideTimes[glideHead] = SystemClock.uptimeMillis()
         glideHead = (glideHead + 1) % GLIDE_POINTS
         if (glideCount < GLIDE_POINTS) glideCount++
+        val n = glidePathCount
+        if (n > 0 && abs(glidePathXs[n - 1] - x) + abs(glidePathYs[n - 1] - y) < 1f) return
+        if (n < GLIDE_PATH_MAX) {
+            glidePathXs[n] = x
+            glidePathYs[n] = y
+            glidePathCount = n + 1
+        } else {
+            // Very long glide: keep the shape by thinning every other point, then append.
+            var w = 0
+            for (r in 0 until n step 2) {
+                glidePathXs[w] = glidePathXs[r]
+                glidePathYs[w] = glidePathYs[r]
+                w++
+            }
+            glidePathXs[w] = x
+            glidePathYs[w] = y
+            glidePathCount = w + 1
+        }
     }
 
     private fun clearGlide() {
@@ -1444,6 +1512,8 @@ class IosKeyboardView @JvmOverloads constructor(
         glideVisited.clear()
         glideHead = 0
         glideCount = 0
+        glidePathCount = 0
+        lastGlideProgressAt = 0L
     }
 
     private fun clearAlternates() {
@@ -1640,7 +1710,9 @@ class IosKeyboardView @JvmOverloads constructor(
         const val TRAIL_ALPHA = 200
 
         const val GLIDE_POINTS = 64
-        const val GLIDE_TRAIL_MS = 250L
+        const val GLIDE_TRAIL_MS = 280L
+        const val GLIDE_PATH_MAX = 1024
+        const val GLIDE_PROGRESS_MS = 90L
         const val GLIDE_START_KEY_FRACTION = 0.6f
 
         const val LONG_PRESS_CHARACTER_MS = 350L
