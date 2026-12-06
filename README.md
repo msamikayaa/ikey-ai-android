@@ -35,8 +35,13 @@
 
 Her sürüm aynı anahtarla imzalanır; yeni APK eskisinin **üzerine kurulur**, ayarlar ve anahtarlar korunur.
 
-- **Uygulama içinden:** Ayarlar ekranı yeni sürümü bildirir; **Güncellemeyi indir** APK'yı indirir,
-  Android kurulumu sorar.
+- **Uygulama içinden (tek dokunuş):** Ayarlar ekranı yeni sürümü, sürüm notlarını ve APK boyutunu
+  gösterir. **Güncelle**'ye dokunun: APK uygulamanın içinde indirilir (ilerleme çubuğu, iptal, kesilirse
+  kaldığı yerden devam), boyutu, SHA-256 özeti, paket adı, sürüm kodu ve imzası doğrulanır, ardından
+  Android'in kurucusu uygulamayı yerinde günceller. İlk seferde Android, iKey AI için «Bilinmeyen
+  uygulamaları yükle» izni ister; izni verip döndüğünüzde kurulum kendiliğinden sürer.
+  «Yeni sürümleri denetle» (varsayılan açık) ile uygulama açılışta en fazla 6 saatte bir denetler; menüdeki
+  **Güncellemeleri denetle** her zaman çalışır.
 - **Otomatik (önerilen):** [Obtainium](https://github.com/ImranR98/Obtainium) uygulamasına
   `https://github.com/msamikayaa/ikey-ai-android` adresini ekleyin. Yeni sürümleri arka planda bulur ve kurar.
 

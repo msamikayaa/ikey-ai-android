@@ -35,6 +35,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -43,7 +44,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
@@ -58,7 +61,6 @@ import com.ikeyai.keyboard.ai.AiRouter
 import com.ikeyai.keyboard.ai.ApiKeyKind
 import com.ikeyai.keyboard.ai.ApiKeyTools
 import com.ikeyai.keyboard.ai.KeyTestResult
-import com.ikeyai.keyboard.data.AppUpdater
 import com.ikeyai.keyboard.data.KeyboardHeightMode
 import com.ikeyai.keyboard.data.KeyboardPreferences
 import com.ikeyai.keyboard.data.OnlineStickerResult
@@ -66,11 +68,12 @@ import com.ikeyai.keyboard.data.OnlineStickerSearcher
 import com.ikeyai.keyboard.data.StickerItem
 import com.ikeyai.keyboard.data.StickerManager
 import com.ikeyai.keyboard.data.ThemeMode
-import com.ikeyai.keyboard.data.UpdateInfo
 import com.ikeyai.keyboard.databinding.ActivityMainBinding
 import com.ikeyai.keyboard.ime.KeyboardLanguage
 import com.ikeyai.keyboard.ime.TurkishLayout
-import kotlinx.coroutines.CancellationException
+import com.ikeyai.keyboard.update.UpdateEvent
+import com.ikeyai.keyboard.update.UpdateManager
+import com.ikeyai.keyboard.update.UpdateState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -96,7 +99,6 @@ class MainActivity : AppCompatActivity() {
 
         private const val MENU_CHECK_UPDATE = 1
         private const val MENU_ABOUT = 2
-        private const val UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     }
 
     private enum class NetKind { NONE, METERED, UNMETERED }
@@ -106,7 +108,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var aiRouter: AiRouter
     private lateinit var stickerManager: StickerManager
     private lateinit var onlineStickerSearcher: OnlineStickerSearcher
-    private val appUpdater = AppUpdater()
+    private lateinit var updateManager: UpdateManager
+    private lateinit var updateCard: UpdateCardController
 
     /** True while values are pushed into widgets, so change listeners do not write back. */
     private var bindingUi = false
@@ -146,6 +149,7 @@ class MainActivity : AppCompatActivity() {
         aiRouter = AiRouter(this, prefs)
         stickerManager = StickerManager(this)
         onlineStickerSearcher = OnlineStickerSearcher(prefs)
+        updateManager = UpdateManager.get(this)
 
         applyWindowInsets()
         setupToolbar()
@@ -158,7 +162,8 @@ class MainActivity : AppCompatActivity() {
         refreshOfflinePackStatus()
         binding.tvFooterVersion.text = "iKey AI ${BuildConfig.VERSION_NAME} · açık kaynak"
 
-        maybeAutoCheckUpdates()
+        updateCard = UpdateCardController(binding, updateManager, ::openUrl).also { it.bind() }
+        observeUpdates()
         if (savedInstanceState == null) handleOpenSection(intent)
     }
 
@@ -175,6 +180,9 @@ class MainActivity : AppCompatActivity() {
         // so onPause does not overwrite it with a stale one.
         reloadModelFields()
         updateProviderHint()
+        // Back from "install unknown apps" settings: the update continues by itself.
+        updateManager.onHostResumed()
+        updateManager.autoCheckIfDue()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -211,12 +219,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupToolbar() {
         val menu = binding.toolbar.menu
-        if (appUpdater.isEnabled) menu.add(Menu.NONE, MENU_CHECK_UPDATE, 0, "Güncellemeleri denetle")
+        if (updateManager.isEnabled) menu.add(Menu.NONE, MENU_CHECK_UPDATE, 0, "Güncellemeleri denetle")
         menu.add(Menu.NONE, MENU_ABOUT, 1, "Hakkında")
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_CHECK_UPDATE -> {
-                    checkForUpdates(manual = true)
+                    snack("Güncellemeler denetleniyor…")
+                    updateManager.check(manual = true)
                     true
                 }
                 MENU_ABOUT -> {
@@ -237,7 +246,7 @@ class MainActivity : AppCompatActivity() {
                     "Groq anahtarınızla çalışır. Anahtarlar yalnızca bu cihazda saklanır ve yedeklenmez."
             )
             .setPositiveButton("Tamam", null)
-        if (appUpdater.isEnabled) {
+        if (updateManager.isEnabled) {
             builder.setNeutralButton("Kaynak kod") { _, _ -> openUrl("https://github.com/${BuildConfig.UPDATE_REPO}") }
         }
         builder.show()
@@ -319,7 +328,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         binding.swClipboardHistory.isChecked = prefs.clipboardHistoryEnabled
-        val updatesVisible = if (appUpdater.isEnabled) View.VISIBLE else View.GONE
+        val updatesVisible = if (updateManager.isEnabled) View.VISIBLE else View.GONE
         binding.dividerUpdateCheck.visibility = updatesVisible
         binding.swUpdateCheck.visibility = updatesVisible
         binding.tvUpdateCheckSummary.visibility = updatesVisible
@@ -520,11 +529,8 @@ class MainActivity : AppCompatActivity() {
         binding.swUpdateCheck.setOnCheckedChangeListener { _, isChecked ->
             if (bindingUi) return@setOnCheckedChangeListener
             prefs.updateCheckEnabled = isChecked
-            if (isChecked) maybeAutoCheckUpdates()
+            if (isChecked) updateManager.autoCheckIfDue()
         }
-
-        // --- Update card
-        binding.btnDismissUpdate.setOnClickListener { binding.cardUpdate.visibility = View.GONE }
 
         // --- Snippets
         binding.btnAddSnippet.setOnClickListener {
@@ -1263,45 +1269,51 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ updates (GitHub Releases)
 
-    private fun maybeAutoCheckUpdates() {
-        if (!appUpdater.isEnabled || !prefs.updateCheckEnabled) return
-        if (System.currentTimeMillis() - prefs.lastUpdateCheck < UPDATE_CHECK_INTERVAL_MS) return
-        checkForUpdates(manual = false)
-    }
-
-    private fun checkForUpdates(manual: Boolean) {
-        if (!appUpdater.isEnabled) return
-        if (manual) snack("Güncellemeler denetleniyor…")
+    /** The card renders the app-scoped [UpdateManager] state, so a running download survives rotation. */
+    private fun observeUpdates() {
         lifecycleScope.launch {
-            try {
-                val info = appUpdater.checkLatest()
-                prefs.lastUpdateCheck = System.currentTimeMillis()
-                if (info != null) {
-                    showUpdateCard(info)
-                } else if (manual) {
-                    snack("Güncel sürümü kullanıyorsunuz (${BuildConfig.VERSION_NAME}).")
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (manual) snack(e.message ?: "Güncelleme denetlenemedi.")
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { updateManager.state.collect { updateCard.render(it) } }
+                launch { updateManager.events.collect { handleUpdateEvent(it) } }
             }
         }
     }
 
-    private fun showUpdateCard(info: UpdateInfo) {
-        binding.tvUpdateTitle.text = if (info.name != info.tag && info.name.isNotBlank()) {
-            "Yeni sürüm: ${info.name} (${info.tag})"
-        } else {
-            "Yeni sürüm: ${info.tag}"
+    private fun handleUpdateEvent(event: UpdateEvent) {
+        when (event) {
+            is UpdateEvent.Message -> Snackbar.make(binding.root, event.text, Snackbar.LENGTH_LONG).show()
+            is UpdateEvent.OpenUrl -> openUrl(event.url)
+            UpdateEvent.ShowCard -> {
+                binding.appBar.setExpanded(true, true)
+                binding.scroll.smoothScrollTo(0, 0)
+            }
+            UpdateEvent.OpenInstallPermissionSettings ->
+                if (updateManager.state.value is UpdateState.WaitingPermission) openInstallPermissionSettings()
+            is UpdateEvent.LaunchInstaller -> {
+                if (updateManager.state.value !is UpdateState.Installing) return
+                try {
+                    startActivity(event.intent)
+                } catch (e: ActivityNotFoundException) {
+                    updateManager.onInstallerLaunchFailed()
+                } catch (e: SecurityException) {
+                    updateManager.onInstallerLaunchFailed()
+                }
+            }
         }
-        binding.tvUpdateNotes.visibility = if (info.notes.isBlank()) View.GONE else View.VISIBLE
-        binding.tvUpdateNotes.text = info.notes
-        // APK asset: the browser downloads it and Android's installer updates the app in place.
-        val apk = info.apkUrl
-        binding.btnOpenRelease.text = if (apk != null) "Güncellemeyi indir" else "Sürüm sayfasını aç"
-        binding.btnOpenRelease.setOnClickListener { openUrl(apk ?: info.htmlUrl) }
-        binding.cardUpdate.visibility = View.VISIBLE
+    }
+
+    /** "Install unknown apps" for this app; onResume continues the update once it is granted. */
+    private fun openInstallPermissionSettings() {
+        Toast.makeText(
+            this,
+            "«Bu kaynaktan izin ver»i açıp geri dönün; güncelleme kendiliğinden sürecek.",
+            Toast.LENGTH_LONG
+        ).show()
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+        } catch (e: ActivityNotFoundException) {
+            openAppDetailsSettings()
+        }
     }
 
     // ------------------------------------------------------------------ helpers

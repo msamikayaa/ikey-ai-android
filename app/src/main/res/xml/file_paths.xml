@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the sticker folder is shared (IME Commit Content API). Nothing else is exposed. -->
+<!-- Shared: the sticker folder (IME Commit Content API) and the verified update APK folder
+     (fallback ACTION_VIEW install when the PackageInstaller session cannot be used). -->
 <paths>
     <files-path
         name="stickers"
         path="stickers/" />
+    <cache-path
+        name="updates"
+        path="updates/" />
 </paths>

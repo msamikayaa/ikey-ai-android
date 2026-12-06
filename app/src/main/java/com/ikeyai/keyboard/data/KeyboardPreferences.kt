@@ -192,14 +192,29 @@ class KeyboardPreferences(context: Context) {
 
     // ------------------------------------------------------------------ Update check
 
-    /** Manual/opt-in GitHub release check. Never downloads or installs anything. */
+    /** Automatic GitHub release check (on by default). Downloads only when the user taps "Güncelle". */
     var updateCheckEnabled: Boolean
-        get() = prefs.getBoolean(KEY_UPDATE_CHECK, false)
+        get() = prefs.getBoolean(KEY_UPDATE_CHECK, true)
         set(value) = prefs.edit().putBoolean(KEY_UPDATE_CHECK, value).apply()
 
     var lastUpdateCheck: Long
         get() = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
+
+    /** Latest newer release found by a check (UpdateInfo JSON); cleared once installed or up to date. */
+    var pendingUpdateJson: String?
+        get() = prefs.getString(KEY_PENDING_UPDATE, null)
+        set(value) = prefs.edit().putString(KEY_PENDING_UPDATE, value).apply()
+
+    /** Release tag hidden with "Sonra" until the next check. */
+    var dismissedUpdateTag: String?
+        get() = prefs.getString(KEY_DISMISSED_UPDATE, null)
+        set(value) = prefs.edit().putString(KEY_DISMISSED_UPDATE, value).apply()
+
+    /** Release tag whose install continues automatically once "install unknown apps" is granted. */
+    var installAfterPermissionTag: String?
+        get() = prefs.getString(KEY_INSTALL_AFTER_PERMISSION, null)
+        set(value) = prefs.edit().putString(KEY_INSTALL_AFTER_PERMISSION, value).apply()
 
     // ------------------------------------------------------------------ Clipboard history
 
@@ -587,6 +602,9 @@ class KeyboardPreferences(context: Context) {
         private const val KEY_AI_PREDICTION_PAUSED_UNTIL = "ai_prediction_paused_until"
         private const val KEY_UPDATE_CHECK = "update_check_enabled"
         private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
+        private const val KEY_PENDING_UPDATE = "pending_update_json"
+        private const val KEY_DISMISSED_UPDATE = "dismissed_update_tag"
+        private const val KEY_INSTALL_AFTER_PERMISSION = "install_after_permission_tag"
         private const val KEY_SNIPPETS_JSON = "snippets_json"
         private const val KEY_CUSTOM_PROMPTS_JSON = "custom_prompts_json"
         private const val KEY_RECENT_EMOJIS = "recent_emojis"

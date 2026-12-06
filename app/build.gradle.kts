@@ -26,8 +26,8 @@ android {
         applicationId = "com.ikeyai.keyboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "2.8.0"
+        versionCode = 15
+        versionName = "2.8.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -36,7 +36,8 @@ android {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
 
-        // Repository whose GitHub releases are checked; the update card links the release APK.
+        // Repository whose GitHub releases are checked; the update card downloads, verifies and
+        // installs the release APK in-app.
         // Point this at your own fork, or set it to "" to hide the update check entirely.
         buildConfigField("String", "UPDATE_REPO", "\"msamikayaa/ikey-ai-android\"")
     }
@@ -109,4 +110,7 @@ dependencies {
     // Unit testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    // Real org.json (android.jar's is a stub in JVM tests) and a local HTTP server for the APK downloader.
+    testImplementation("org.json:json:20240303")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }
